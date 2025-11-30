@@ -1,9 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import CodeMirror from '@uiw/react-codemirror';
-import { python } from '@codemirror/lang-python';
-import { java from '@codemirror/lang-java';
-import { cpp } from '@codemirror/lang-cpp';
-import { githubLight } from '@uiw/codemirror-theme-github';
+import React, { useState, useEffect } from 'react';
 import { Problem, TestCase } from '../types';
 import Button from './Button';
 import { runCode, RunCodeResponse } from '../services/compilerService';
@@ -19,32 +14,16 @@ interface TestResultDisplayState {
     output?: string;
 }
 
-const getBoilerplateCode = (language: Problem['solutionCode']['language']): string => {
-    switch (language) {
-        case 'Python':
-            return 'def solve():\n    # Write your code here\n    pass\n';
-        case 'Java':
-            return 'class Solution {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}\n';
-        case 'C++':
-            return '#include <iostream>\n\nint main() {\n    // Write your code here\n    return 0;\n}\n';
-        case 'C':
-             return '#include <stdio.h>\n\nint main() {\n    // Write your code here\n    return 0;\n}\n';
-        default:
-            return '# Write your code here\n';
-    }
-};
-
-
 const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
     const [code, setCode] = useState(() => {
         const storageKey = `codemind-coach-progress-${problem.id}`;
-        const boilerplate = getBoilerplateCode(problem.solutionCode.language);
+        const placeholder = `# Write your ${problem.solutionCode.language} code here\n\n`;
         try {
             const savedCode = localStorage.getItem(storageKey);
-            return savedCode !== null ? savedCode : boilerplate;
+            return savedCode !== null ? savedCode : placeholder;
         } catch (error) {
             console.warn("Could not read from localStorage on init", error);
-            return boilerplate;
+            return placeholder;
         }
     });
 
@@ -55,27 +34,17 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
     const [isRunning, setIsRunning] = useState(false);
     const [activeTab, setActiveTab] = useState<'testCases' | 'result'>('testCases');
 
-    const languageExtension = useMemo(() => {
-        switch (problem.solutionCode.language) {
-            case 'Python': return python();
-            case 'Java': return java();
-            case 'C++': return cpp();
-            case 'C': return cpp(); // cpp extension works for C
-            default: return [];
-        }
-    }, [problem.solutionCode.language]);
-
     useEffect(() => {
         // Reset state when the problem changes
         const storageKey = `codemind-coach-progress-${problem.id}`;
-        const boilerplate = getBoilerplateCode(problem.solutionCode.language);
+        const placeholder = `# Write your ${problem.solutionCode.language} code here\n\n`;
         let savedCode = null;
         try {
             savedCode = localStorage.getItem(storageKey);
         } catch (error) {
             console.warn("Could not read from localStorage on problem change", error);
         }
-        setCode(savedCode !== null ? savedCode : boilerplate);
+        setCode(savedCode !== null ? savedCode : placeholder);
         setTestResults(problem.testCases.map(() => ({ status: 'untested' })));
         setActiveTab('testCases');
         setApiError(null);
@@ -113,10 +82,10 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
 
     const ResultIcon: React.FC<{ status: TestResultStatus }> = ({ status }) => {
         if (status === 'pass') {
-            return <svg xmlns="http://www.w.org/2000/svg" className="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>;
+            return <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>;
         }
         if (status === 'fail') {
-             return <svg xmlns="http://www.w.org/2000/svg" className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" /></svg>;
+             return <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" /></svg>;
         }
         return null;
     }
@@ -125,17 +94,15 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
         <div className="bg-white rounded-lg shadow-sm h-[80vh] flex flex-col">
             <div className="p-4 border-b border-gray-200">
                 <h2 className="text-xl font-semibold text-gray-800">Interactive Compiler</h2>
-                <p className="text-xs text-gray-500 mt-1">Language: {problem.solutionCode.language}</p>
+                <p className="text-xs text-gray-500 mt-1">Language: {problem.solutionCode.language} (Simulated Backend)</p>
             </div>
             
-            <div className="flex-grow font-mono text-sm overflow-hidden">
-                <CodeMirror
+            <div className="flex-grow font-mono text-sm">
+                <textarea
                     value={code}
-                    height="100%"
-                    extensions={[languageExtension]}
-                    theme={githubLight}
-                    onChange={(value) => setCode(value)}
-                    className="h-full"
+                    onChange={(e) => setCode(e.target.value)}
+                    className="w-full h-full p-4 resize-none border-none focus:ring-0"
+                    placeholder="Type your solution here..."
                 />
             </div>
 
@@ -168,7 +135,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
                              ) : apiError ? (
                                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
                                     <p className="font-bold">Execution Error:</p>
-                                    <p className="font-mono text-xs mt-1 whitespace-pre-wrap">{apiError}</p>
+                                    <p className="font-mono text-xs mt-1">{apiError}</p>
                                 </div>
                              ) : testResults[0].status === 'untested' ? (
                                 <p className="text-gray-500 text-sm">Click "Run Code" to see the results.</p>
@@ -197,7 +164,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ problem }) => {
                         </div>
                     )}
                 </div>
-                <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end items-center">
+                <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
                     <Button onClick={handleRunCode} disabled={isRunning}>
                         {isRunning ? 'Running...' : 'Run Code'}
                     </Button>

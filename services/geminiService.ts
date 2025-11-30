@@ -3,13 +3,12 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { HintLevel, LineExplanation } from "../types";
 
 const API_KEY = process.env.API_KEY;
-let ai: GoogleGenAI | null = null;
 
-if (API_KEY) {
-    ai = new GoogleGenAI({ apiKey: API_KEY });
-} else {
+if (!API_KEY) {
     console.warn("Gemini API key not found. AI features will be disabled.");
 }
+
+const ai = new GoogleGenAI({ apiKey: API_KEY });
 
 const explanationSchema = {
     type: Type.ARRAY,
@@ -34,7 +33,7 @@ const explanationSchema = {
 };
 
 export const generateLineByLineExplanation = async (code: string): Promise<LineExplanation[]> => {
-    if (!ai) return [];
+    if (!API_KEY) return [];
     try {
         const prompt = `You are an expert programming teacher for absolute beginners. Take the following Python code and explain it line by line. Focus on the 'why' behind each line. Keep explanations concise and easy to understand. Here's the code:\n\n\`\`\`python\n${code}\n\`\`\``;
         
@@ -59,7 +58,7 @@ export const generateLineByLineExplanation = async (code: string): Promise<LineE
 
 
 export const getHint = async (problemDescription: string, level: HintLevel): Promise<string> => {
-    if (!ai) return "API Key not configured. Cannot fetch hint.";
+    if (!API_KEY) return "API Key not configured. Cannot fetch hint.";
     
     let prompt = "";
     switch (level) {
