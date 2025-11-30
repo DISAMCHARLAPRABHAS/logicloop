@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeMind Coach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['Source Code Pro', 'monospace'],
+            },
+            colors: {
+              primary: {
+                DEFAULT: '#4A90E2',
+                '50': '#EAF2FB',
+                '100': '#D6E5F8',
+                '200': '#B0CDF0',
+                '300': '#8AB5E9',
+                '400': '#659EE1',
+                '500': '#4A90E2',
+                '600': '#3E7ACC',
+                '700': '#3265B5',
+                '800': '#264F9E',
+                '900': '#1A3887',
+                '950': '#0F2270'
+              },
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react": "https://aistudiocdn.com/react@^18.2.0",
+    "react-dom": "https://aistudiocdn.com/react-dom@^18.2.0",
+    "react-dom/client": "https://aistudiocdn.com/react-dom@^18.2.0/client",
+    "@uiw/react-codemirror": "https://aistudiocdn.com/@uiw/react-codemirror@^4.22.0",
+    "@codemirror/state": "https://aistudiocdn.com/@codemirror/state@^6.4.1",
+    "@codemirror/view": "https://aistudiocdn.com/@codemirror/view@^6.26.3",
+    "@codemirror/lang-python": "https://aistudiocdn.com/@codemirror/lang-python@^6.1.6",
+    "@codemirror/lang-java": "https://aistudiocdn.com/@codemirror/lang-java@^6.0.1",
+    "@codemirror/lang-cpp": "https://aistudiocdn.com/@codemirror/lang-cpp@^6.0.2",
+    "@uiw/codemirror-theme-github": "https://aistudiocdn.com/@uiw/codemirror-theme-github@^4.22.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body class="bg-gray-50 font-sans">
+    <div id="root"></div>
+  </body>
+</html>
